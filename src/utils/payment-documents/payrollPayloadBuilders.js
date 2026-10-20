@@ -70,16 +70,13 @@ const formatDateRange = (startDate, endDate) => {
   return parts.length ? parts.join(' → ') : '-';
 };
 
-const sumAmounts = (benefitConsumption = []) => benefitConsumption.reduce((total, benefit) => {
-  const attachments = benefit?.benefitAttachment || [];
-  const attachmentTotal = attachments.reduce((acc, attachment) => {
-    const amount = parseFloat(attachment?.bill?.amountTotal);
-    return Number.isFinite(amount) ? acc + amount : acc;
-  }, 0);
-  if (attachmentTotal > 0) return total + attachmentTotal;
-  const fallback = parseFloat(benefit?.amount);
-  return Number.isFinite(fallback) ? total + fallback : total;
-}, 0);
+const slipDate = (value) => {
+  const [year, month, day] = String(value || '').slice(0, 10).split('-');
+  return day ? `${day}/${month}/${year}` : '';
+};
+
+const formatSlipPeriod = (startDate, endDate) => [slipDate(startDate), slipDate(endDate)]
+  .filter(Boolean).join(' - ') || '-';
 
 const parseJsonExt = (jsonExt) => {
   if (!jsonExt) return {};
@@ -122,31 +119,9 @@ const safeName = (text) => String(text || 'payroll')
   .replace(/[^a-z0-9_-]+/gi, '_')
   .replace(/^_+|_+$/g, '');
 
-const formatTotalAmount = (value) => Number(value || 0).toLocaleString('en-US', {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
-
-export function buildPaylistPayload(payroll) {
-  const benefitConsumption = payroll?.benefitConsumption || [];
+export function buildPaylistHeader(payroll) {
   const location = resolveLocationHierarchy(payroll?.paymentPoint);
   const cycle = payroll?.paymentCycle || {};
-  const totalAmount = sumAmounts(benefitConsumption);
-
-  const items = benefitConsumption.map((benefit) => {
-    const fullName = [benefit?.individual?.firstName, benefit?.individual?.lastName]
-      .filter(Boolean).join(' ');
-    const billCode = benefit?.benefitAttachment?.[0]?.bill?.code;
-    const billAmount = parseFloat(benefit?.benefitAttachment?.[0]?.bill?.amountTotal);
-    return {
-      controlNumber: billCode || benefit?.code || '-',
-      headName: fullName || '-',
-      representativeName: fullName || '-',
-      channel: payroll?.paymentMethod || '-',
-      amount: Number.isFinite(billAmount) ? billAmount : parseFloat(benefit?.amount) || 0,
-    };
-  });
-
   return {
     fileName: `TASAF_Paylist_${safeName(payroll?.name)}.pdf`,
     title: 'ORODHA YA MALIPO YA WALENGWA YA KIJIJI',
@@ -159,58 +134,42 @@ export function buildPaylistPayload(payroll) {
       { label: 'Kijiji:', value: location.village },
       { label: 'Kipindi:', value: formatDateRange(cycle.startDate, cycle.endDate) },
     ],
-    summaryText: `Jumla ya Walengwa: ${benefitConsumption.length} | Jumla ya Fedha: ${formatTotalAmount(totalAmount)} | Njia ya Malipo: ${payroll?.paymentMethod || '-'}`,
-    items,
   };
 }
 
-export function buildPaymentSlipPayloadForBenefit(payroll, benefit) {
-  const location = resolveLocationHierarchy(payroll?.paymentPoint);
+export function buildPaymentSlipPayload(payroll, row) {
   const cycle = payroll?.paymentCycle || {};
-  const fullName = [benefit?.individual?.firstName, benefit?.individual?.lastName]
-    .filter(Boolean).join(' ');
-  const billCode = benefit?.benefitAttachment?.[0]?.bill?.code;
-  const billAmount = parseFloat(benefit?.benefitAttachment?.[0]?.bill?.amountTotal);
-  const breakdownRows = buildBreakdownRows(benefit);
+  const breakdownRows = buildBreakdownRows({ jsonExt: { pct_breakdown: row.breakdown || {} } });
   const totalLeft = sumGroup(breakdownRows, 'left');
   const totalRight = sumGroup(breakdownRows, 'right');
-  const totalPayable = Number.isFinite(billAmount)
-    ? billAmount
-    : parseFloat(benefit?.amount) || (totalLeft - totalRight);
+  const totalPayable = parseFloat(row.amount) || (totalLeft - totalRight);
+  const area = [
+    { label: 'Halmashauri', value: row.council || '-' },
+    { label: 'Kata', value: row.ward || '-' },
+    { label: 'Kijiji / Mtaa', value: row.village || '-' },
+    { label: 'Kipindi cha malipo', value: formatSlipPeriod(cycle.startDate, cycle.endDate) },
+    { label: 'Mwakilishi', value: row.representative || '-' },
+    { label: 'Njia ya malipo', value: row.fsp || payroll?.paymentMethod || '-' },
+  ];
+  if (row.account) area.push({ label: 'Akaunti / Simu', value: row.account });
 
   return {
-    fileName: `${safeName(resolveProgramName(payroll))}_Slip_${safeName(payroll?.name)}_${safeName(billCode || benefit?.code || benefit?.id)}.pdf`,
-    title: 'ORODHA YA MALIPO YA WALENGWA YA KIJIJI',
-    subtitle: 'MUHTASARI WA TAARIFA YA MALIPO YA HALMASHAURI',
     programName: resolveProgramLabel(payroll),
     security: { enabled: true },
-    payCode: billCode || benefit?.code || '-',
-    qrLabel: 'Scan to verify',
-    profileRows: [
-      { label: 'MAMLAKA YA ENEO LA UTEKELEZAJI', value: location.council },
-      { label: 'KATA', value: location.ward },
-      { label: 'KIJIJI/MTAA/SHEHIA', value: location.village },
-      { label: 'MSIMAMIZI WA KAYA', value: fullName || '-' },
-      { label: 'KIPINDI CHA MALIPO', value: formatDateRange(cycle.startDate, cycle.endDate) },
-      { label: 'JINA LA MWAKILISHI', value: fullName || '-' },
-      { label: 'NAMBA YA KITAMBULISHO CHA MPANGO', value: benefit?.code || '-' },
-      { label: 'NJIA YA MALIPO', value: payroll?.paymentMethod || '-' },
-    ],
+    payCode: row.payCode || row.code || '-',
+    payee: { name: row.payee || '-', idNumber: row.hhid || row.code || '-' },
+    area,
     breakdown: breakdownRows.length
       ? breakdownRows
       : [{ label: 'Malipo', amount: totalPayable, group: 'left' }],
     totals: {
-      leftLabel: 'Jumla Ndogo ya Dhana ya Malipo',
       leftAmount: totalLeft || totalPayable,
-      rightLabel: 'Jumla Ndogo ya Dhana ya Makato',
       rightAmount: totalRight,
-      totalLabel: 'JUMLA YA MALIPO',
       totalAmount: totalPayable,
     },
   };
 }
 
-export function buildPaymentSlipsPayloads(payroll) {
-  const benefitConsumption = payroll?.benefitConsumption || [];
-  return benefitConsumption.map((benefit) => buildPaymentSlipPayloadForBenefit(payroll, benefit));
+export function buildPaymentSlipsPayloads(payroll, rows = []) {
+  return rows.map((row) => buildPaymentSlipPayload(payroll, row));
 }

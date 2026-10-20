@@ -206,6 +206,11 @@ export function fetchPayrolls(modulesManager, params) {
   return graphql(payload, ACTION_TYPE.SEARCH_PAYROLLS);
 }
 
+export function fetchPaymentSlipRows(payrollId) {
+  const uuid = isBase64Encoded(payrollId) ? decodeId(payrollId) : payrollId;
+  return graphql(`{ paymentSlipRows(payrollId: "${uuid}") }`, ACTION_TYPE.GET_PAYMENT_SLIP_ROWS);
+}
+
 export function fetchPayroll(modulesManager, params) {
   const payload = formatPageQueryWithCount('payroll', params, PAYROLL_PROJECTION(modulesManager));
   return graphql(payload, ACTION_TYPE.GET_PAYROLL);
