@@ -25,7 +25,6 @@ export const ACTION_TYPE = {
   SEARCH_PAYROLLS: 'PAYROLL_PAYROLLS',
   GET_PAYMENT_POINT: 'PAYROLL_PAYMENT_POINT',
   GET_PAYROLL: 'PAYROLL_GET_PAYROLL',
-  GET_PAYMENT_SLIP_ROWS: 'PAYROLL_GET_PAYMENT_SLIP_ROWS',
   GET_BENEFIT_CONSUMPTION: 'PAYROLL_BENEFIT_CONSUMPTION',
   GET_PAYROLL_BENEFIT_CONSUMPTION: 'PAYROLL_PAYROLL_BENEFIT_CONSUMPTION',
   GET_BENEFIT_ATTACHMENT: 'PAYROLL_BENEFIT_ATTACHMENT',
@@ -80,7 +79,6 @@ const STORE_STATE = {
   fetchingPayroll: false,
   fetchedPayroll: false,
   payroll: {},
-  paymentSlipRows: null,
   errorPayroll: null,
 
   fetchingBenefitConsumptions: true,
@@ -218,12 +216,6 @@ function reducer(
         paymentPoint: {},
         errorPaymentPoint: null,
       };
-    case REQUEST(ACTION_TYPE.GET_PAYMENT_SLIP_ROWS):
-      return { ...state, paymentSlipRows: null };
-    case SUCCESS(ACTION_TYPE.GET_PAYMENT_SLIP_ROWS):
-      return { ...state, paymentSlipRows: JSON.parse(action.payload.data?.paymentSlipRows || '[]') };
-    case ERROR(ACTION_TYPE.GET_PAYMENT_SLIP_ROWS):
-      return { ...state, paymentSlipRows: [] };
     case REQUEST(ACTION_TYPE.GET_PAYROLL):
       return {
         ...state,

@@ -18,13 +18,11 @@ import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
 import { MODULE_NAME, BENEFIT_CONSUMPTION_STATUS } from '../../../constants';
 import {
-  closePayroll, fetchPayroll, fetchPaymentSlipRows, makePaymentForPayroll, rejectPayroll,
+  closePayroll, fetchPayroll, makePaymentForPayroll, rejectPayroll,
 } from '../../../actions';
 import { mutationLabel } from '../../../utils/string-utils';
 import BenefitConsumptionSearcherModal from '../BenefitConsumptionSearcherModal';
 import downloadPayroll from '../../../utils/export';
-import { exportPaymentSlipsPdf } from '../../../utils/payment-documents/exportPaymentDocuments';
-import { buildPaymentSlipsPayloads, resolveProgramName } from '../../../utils/payment-documents/payrollPayloadBuilders';
 
 function PaymentApproveForPaymentDialog({
   classes,
@@ -33,8 +31,6 @@ function PaymentApproveForPaymentDialog({
   rejectPayroll,
   payrollDetail,
   fetchPayroll,
-  fetchPaymentSlipRows,
-  paymentSlipRows,
   makePaymentForPayroll,
 }) {
   const modulesManager = useModulesManager();
@@ -45,7 +41,6 @@ function PaymentApproveForPaymentDialog({
   const [approvedBeneficiaries, setApprovedBeneficiaries] = useState(0);
   const [totalBillAmount, setTotalBillAmount] = useState(0);
   const [totalReconciledBillAmount, setTotalReconciledBillAmount] = useState(0);
-  const [slipsRequested, setSlipsRequested] = useState(false);
 
   const handleOpen = () => {
     if (payrollUuid) {
@@ -123,23 +118,6 @@ function PaymentApproveForPaymentDialog({
   const downloadPayrollData = (payrollUuid, payrollName) => {
     downloadPayroll(payrollUuid, payrollName);
   };
-
-  const exportPaymentSlipsPdfCallback = () => {
-    setSlipsRequested(true);
-    fetchPaymentSlipRows(payrollDetail?.id);
-  };
-
-  useEffect(() => {
-    if (!slipsRequested || !paymentSlipRows) return;
-    setSlipsRequested(false);
-    const sourcePayroll = payroll && Object.keys(payroll).length > 0 ? payroll : payrollDetail;
-    const payloads = buildPaymentSlipsPayloads(sourcePayroll, paymentSlipRows);
-    if (payloads.length === 0) return;
-    const program = (resolveProgramName(sourcePayroll) || 'Program').replace(/[^a-z0-9_-]+/gi, '_');
-    exportPaymentSlipsPdf(payloads, {
-      fileName: `${program}_Payment_Slips_${(sourcePayroll?.name || 'payroll').replace(/[^a-z0-9_-]+/gi, '_')}.pdf`,
-    });
-  }, [slipsRequested, paymentSlipRows]);
 
   return (
     <>
@@ -249,20 +227,6 @@ function PaymentApproveForPaymentDialog({
               >
                 {formatMessage('payroll.summary.download')}
               </Button>
-              {/* Paylist PDF export moved to the TASAF Paylists tab — the MUSE
-                  dispatch paylist is a TASAF artifact, not a generic payroll one. */}
-              <Button
-                onClick={exportPaymentSlipsPdfCallback}
-                variant="contained"
-                color="primary"
-                disabled={totalBeneficiaries === 0}
-                style={{
-                  margin: '0 16px',
-                  marginBottom: '15px',
-                }}
-              >
-                {formatMessage('payroll.summary.exportSlipsPdf')}
-              </Button>
               <Button
                 onClick={() => rejectPayrollCallback(payrollDetail)}
                 variant="contained"
@@ -312,14 +276,12 @@ const mapStateToProps = (state) => ({
   rights: !!state.core && !!state.core.user && !!state.core.user.i_user ? state.core.user.i_user.rights : [],
   confirmed: state.core.confirmed,
   payroll: state.payroll.payroll,
-  paymentSlipRows: state.payroll.paymentSlipRows,
 });
 
 const mapDispatchToProps = (dispatch) => bindActionCreators({
   closePayroll,
   rejectPayroll,
   fetchPayroll,
-  fetchPaymentSlipRows,
   makePaymentForPayroll,
 }, dispatch);
 
