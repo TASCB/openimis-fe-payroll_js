@@ -45,6 +45,7 @@ import {
   demoPaymentSlipPayload,
   exportPaylistPdf,
   exportPaymentSlipPdf,
+  exportPaymentSlipsPdf,
 } from './utils/payment-documents/exportPaymentDocuments';
 import { formatCurrency } from './utils/payment-documents/pdfCore';
 import { buildPaylistHeader } from './utils/payment-documents/payrollPayloadBuilders';
@@ -156,6 +157,7 @@ export {
   demoPaymentSlipPayload,
   exportPaylistPdf,
   exportPaymentSlipPdf,
+  exportPaymentSlipsPdf,
   buildPaylistHeader,
   formatCurrency,
 };
