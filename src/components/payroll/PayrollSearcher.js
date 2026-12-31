@@ -20,7 +20,7 @@ import {
   DEFAULT_PAGE_SIZE, MODULE_NAME, PAYROLL_PAYROLL_ROUTE,
   RIGHT_PAYROLL_SEARCH, ROWS_PER_PAGE_OPTIONS, PAYROLL_STATUS,
 } from '../../constants';
-import { mutationLabel, pageTitle } from '../../utils/string-utils';
+import { mutationLabel, pageTitle, paymentMethodLabel, payrollStatusLabel } from '../../utils/string-utils';
 import { fetchPayrolls, deletePayrolls } from '../../actions';
 
 const resolveBenefitPlan = (payroll) => {
@@ -111,7 +111,6 @@ function PayrollSearcher({
   const headers = () => [
     'payroll.name',
     'payroll.benefitPlan',
-    'payroll.paymentPoint',
     'payroll.status',
     'payroll.paymentMethod',
     'emptyLabel',
@@ -119,8 +118,7 @@ function PayrollSearcher({
 
   const sorts = () => [
     ['name', true],
-    ['benefitPlan', true],
-    ['paymentPoint', true],
+    ['paymentPlan', true],
     ['status', true],
     ['paymentMethod', true],
   ];
@@ -148,12 +146,8 @@ function PayrollSearcher({
       const benefitPlan = resolveBenefitPlan(payroll);
       return benefitPlan ? `${benefitPlan.code} ${benefitPlan.name}` : '';
     },
-    (payroll) => (payroll.paymentPoint
-      ? `${payroll.paymentPoint.name}` : ''),
-    (payroll) => (payroll.status
-      ? `${payroll.status}` : ''),
-    (payroll) => (payroll.paymentMethod
-      ? `${payroll.paymentMethod}` : ''),
+    (payroll) => payrollStatusLabel(formatMessage, payroll.status),
+    (payroll) => paymentMethodLabel(formatMessage, payroll.paymentMethod),
     (payroll) => (
       <Tooltip title={formatMessage('tooltip.viewDetails')}>
         <IconButton

@@ -1,8 +1,12 @@
 import React, { useEffect } from 'react';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
-import { SelectInput } from '@openimis/fe-core';
+import { SelectInput, useModulesManager, useTranslations } from '@openimis/fe-core';
 import { fetchPaymentMethods } from '../actions';
+import { MODULE_NAME } from '../constants';
+import { paymentMethodLabel } from '../utils/string-utils';
+
+const HIDDEN_METHODS = ['StrategyOnlinePayment'];
 
 function PaymentMethodPicker({
   value,
@@ -16,6 +20,9 @@ function PaymentMethodPicker({
   paymentMethods,
   fetchPaymentMethods,
 }) {
+  const modulesManager = useModulesManager();
+  const { formatMessage } = useTranslations(MODULE_NAME, modulesManager);
+
   const fetch = () => {
     fetchPaymentMethods({});
   };
@@ -25,10 +32,9 @@ function PaymentMethodPicker({
   }, []);
 
   const options = Array.isArray(paymentMethods) && paymentMethods !== undefined ? [
-    ...paymentMethods.map((paymentMethod) => ({
-      value: paymentMethod.name,
-      label: paymentMethod.name,
-    })),
+    ...paymentMethods
+      .filter(({ name }) => !HIDDEN_METHODS.includes(name) || name === value)
+      .map(({ name }) => ({ value: name, label: paymentMethodLabel(formatMessage, name) })),
   ] : [];
 
   if (withNull) {

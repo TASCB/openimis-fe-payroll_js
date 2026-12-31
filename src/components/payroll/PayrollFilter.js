@@ -66,7 +66,7 @@ function PayrollFilter({
 
   return (
     <Grid container className={classes.form}>
-      <Grid item xs={3} className={classes.item}>
+      <Grid item xs={2} className={classes.item}>
         <TextInput
           module="payroll"
           label={formatMessage('payroll.name')}
@@ -84,22 +84,6 @@ function PayrollFilter({
               id: 'paymentPlan_Id',
               value: paymentPlan,
               filter: `paymentPlan_Id: "${paymentPlan?.id && decodeId(paymentPlan.id)}"`,
-            },
-          ])}
-        />
-      </Grid>
-      <Grid item xs={3} className={classes.item}>
-        <PublishedComponent
-          pubRef="payroll.PaymentPointPicker"
-          withLabel
-          withPlaceholder
-          filters={filters}
-          value={filterValue('paymentPoint_Id')}
-          onChange={(paymentPoint) => onChangeFilters([
-            {
-              id: 'paymentPoint_Id',
-              value: paymentPoint,
-              filter: `paymentPoint_Id: "${paymentPoint?.id && decodeId(paymentPoint.id)}"`,
             },
           ])}
         />
@@ -146,7 +130,7 @@ function PayrollFilter({
             {
               id: 'paymentMethod',
               value,
-              filter: `paymentMethod: "${value}"`,
+              filter: value ? `paymentMethod: "${value}"` : EMPTY_STRING,
             },
           ])}
         />

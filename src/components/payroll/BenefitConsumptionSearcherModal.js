@@ -22,7 +22,7 @@ import {
 } from '../../constants';
 import BenefitConsumptionFilterModal from './BenefitConsumptionFilterModal';
 import ErrorSummaryModal from './dialogs/ErrorSummaryModal';
-import { mutationLabel } from '../../utils/string-utils';
+import { mutationLabel, benefitStatusLabel } from '../../utils/string-utils';
 import AdditionalFieldsDialog from './dialogs/AdditionalFieldsDialog';
 import PayrollBenefitPrintTemplate from '../PayrollBenefitPrintTemplate';
 
@@ -143,7 +143,7 @@ function BenefitConsumptionSearcherModal({
         ? ''
         : benefitAttachment?.bill?.datePayed
     ),
-    (benefitAttachment) => benefitAttachment?.benefit?.status,
+    (benefitAttachment) => benefitStatusLabel(formatMessage, benefitAttachment?.benefit?.status),
     (benefitAttachment) => (
       <AdditionalFieldsDialog
         jsonExt={benefitAttachment?.benefit?.jsonExt}

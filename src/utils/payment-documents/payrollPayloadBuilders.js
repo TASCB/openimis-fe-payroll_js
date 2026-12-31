@@ -40,22 +40,9 @@ const resolveProgramLabel = (payroll) => {
   );
 };
 
-const resolveLocationName = (location) => location?.name || '-';
-
-const resolveLocationHierarchy = (paymentPoint) => {
-  const village = paymentPoint?.location;
-  const ward = village?.parent;
-  const council = ward?.parent;
-  return {
-    village: resolveLocationName(village),
-    ward: resolveLocationName(ward),
-    council: resolveLocationName(council),
-  };
-};
-
 const formatDateRange = (startDate, endDate) => {
   const parts = [startDate, endDate].filter(Boolean);
-  return parts.length ? parts.join(' → ') : '-';
+  return parts.length ? parts.join(' – ') : '-';
 };
 
 const safeName = (text) => String(text || 'payroll')
@@ -63,7 +50,6 @@ const safeName = (text) => String(text || 'payroll')
   .replace(/^_+|_+$/g, '');
 
 export function buildPaylistHeader(payroll) {
-  const location = resolveLocationHierarchy(payroll?.paymentPoint);
   const cycle = payroll?.paymentCycle || {};
   return {
     fileName: `TASAF_Paylist_${safeName(payroll?.name)}.pdf`,
@@ -72,9 +58,6 @@ export function buildPaylistHeader(payroll) {
     security: { enabled: true },
     metadata: [
       { label: 'Tarehe:', value: new Date().toLocaleDateString() },
-      { label: 'Wilaya:', value: location.council },
-      { label: 'Kata:', value: location.ward },
-      { label: 'Kijiji:', value: location.village },
       { label: 'Kipindi:', value: formatDateRange(cycle.startDate, cycle.endDate) },
     ],
   };

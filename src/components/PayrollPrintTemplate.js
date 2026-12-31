@@ -13,6 +13,7 @@ import {
   useTranslations, useModulesManager,
 } from '@openimis/fe-core';
 import { MODULE_NAME } from '../constants';
+import { benefitStatusLabel } from '../utils/string-utils';
 
 const useStyles = makeStyles(() => ({
   topHeader: {
@@ -82,7 +83,7 @@ const PayrollPrintTemplate = forwardRef(({ benefitConsumptions }, ref) => {
   if (!benefitConsumptions) return null;
   const classes = useStyles();
   const modulesManager = useModulesManager();
-  const { formatMessage } = useTranslations(modulesManager, MODULE_NAME);
+  const { formatMessage } = useTranslations(MODULE_NAME, modulesManager);
 
   return (
     <div ref={ref} className={classes.printContainer}>
@@ -121,7 +122,7 @@ const PayrollPrintTemplate = forwardRef(({ benefitConsumptions }, ref) => {
           </div>
           <div className={classes.detailRow}>
             <div className={classes.detailName}>{formatMessage('payroll.benefitConsumption.status')}</div>
-            <div className={classes.detailValue}>{benefitConsumption.status}</div>
+            <div className={classes.detailValue}>{benefitStatusLabel(formatMessage, benefitConsumption.status)}</div>
           </div>
           <div className={classes.detailRow}>
             <div className={classes.detailName}>{formatMessage('payroll.benefitConsumption.paymentDate')}</div>

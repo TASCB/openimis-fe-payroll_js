@@ -59,12 +59,11 @@ const BENEFIT_ATTACHMENT_PROJECTION = () => [
   'bill{id, code, terms, amountTotal, datePayed}',
 ];
 
-const PAYROLL_PROJECTION = (modulesManager) => [
+const PAYROLL_PROJECTION = () => [
   'id',
   'name',
   'paymentMethod',
   'paymentPlan { code, id, name, benefitPlan }',
-  `paymentPoint { ${PAYMENT_POINT_PROJECTION(modulesManager).join(' ')} }`,
   'paymentCycle { code, startDate, endDate }',
   // eslint-disable-next-line max-len
   'benefitConsumption{id, status, code, dateDue, receipt, individual {firstName, lastName}, benefitAttachment{bill{id, code, terms, amountTotal}}}',
@@ -75,12 +74,11 @@ const PAYROLL_PROJECTION = (modulesManager) => [
   'isDeleted',
 ];
 
-const PAYROLL_SEARCHER_PROJECTION = (modulesManager) => [
+const PAYROLL_SEARCHER_PROJECTION = () => [
   'id',
   'name',
   'paymentMethod',
   'paymentPlan { code, id, name, benefitPlan }',
-  `paymentPoint { ${PAYMENT_POINT_PROJECTION(modulesManager).join(' ')} }`,
   'paymentCycle { code, startDate, endDate }',
   'jsonExt',
   'status',
@@ -110,7 +108,6 @@ const formatPaymentPointGQL = (paymentPoint) => `
 const formatPayrollGQL = (payroll) => `
   ${payroll?.id ? `id: "${payroll.id}"` : ''}
   ${payroll?.name ? `name: "${formatGQLString(payroll.name)}"` : ''}
-  ${payroll?.paymentPoint ? `paymentPointId: "${decodeId(payroll.paymentPoint.id)}"` : ''}
   ${payroll?.paymentPlan ? `paymentPlanId: "${decodeId(payroll.paymentPlan.id)}"` : ''}
   ${payroll?.paymentCycle ? `paymentCycleId: "${decodeId(payroll.paymentCycle.id)}"` : ''}
   ${payroll?.paymentMethod ? `paymentMethod: "${payroll.paymentMethod}"` : ''}
@@ -202,12 +199,12 @@ export function updatePaymentPoint(paymentPoint, clientMutationLabel) {
 }
 
 export function fetchPayrolls(modulesManager, params) {
-  const payload = formatPageQueryWithCount('payroll', params, PAYROLL_SEARCHER_PROJECTION(modulesManager));
+  const payload = formatPageQueryWithCount('payroll', params, PAYROLL_SEARCHER_PROJECTION());
   return graphql(payload, ACTION_TYPE.SEARCH_PAYROLLS);
 }
 
 export function fetchPayroll(modulesManager, params) {
-  const payload = formatPageQueryWithCount('payroll', params, PAYROLL_PROJECTION(modulesManager));
+  const payload = formatPageQueryWithCount('payroll', params, PAYROLL_PROJECTION());
   return graphql(payload, ACTION_TYPE.GET_PAYROLL);
 }
 

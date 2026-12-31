@@ -16,6 +16,7 @@ import {
   DEFAULT_PAGE_SIZE, MODULE_NAME, PAYROLL_PAYROLL_ROUTE, RIGHT_PAYROLL_SEARCH, ROWS_PER_PAGE_OPTIONS, PAYROLL_STATUS,
 } from '../../constants';
 import { fetchPayrolls } from '../../actions';
+import { paymentMethodLabel, payrollStatusLabel } from '../../utils/string-utils';
 import PaymentReconciliationSummaryDialog from './dialogs/PaymentReconciliationSummaryDialog';
 import PayrollReconciliationFilesDialog from './dialogs/PayrollReconciliationFilesDialog';
 
@@ -62,7 +63,7 @@ function PayrollSearcherReconciled({
 }) {
   const history = useHistory();
   const modulesManager = useModulesManager();
-  const { formatMessageWithValues } = useTranslations(MODULE_NAME, modulesManager);
+  const { formatMessage, formatMessageWithValues } = useTranslations(MODULE_NAME, modulesManager);
   const rights = useSelector((store) => store.core.user.i_user.rights ?? []);
 
   const prevSubmittingMutationRef = useRef();
@@ -80,7 +81,6 @@ function PayrollSearcherReconciled({
   const headers = () => [
     'payroll.name',
     'payroll.paymentPlan',
-    'payroll.paymentPoint',
     'payroll.status',
     'payroll.paymentMethod',
     'emptyLabel',
@@ -89,7 +89,6 @@ function PayrollSearcherReconciled({
   const sorts = () => [
     ['name', true],
     ['paymentPlan', true],
-    ['paymentPoint', true],
     ['status', true],
     ['paymentMethod', true],
   ];
@@ -119,12 +118,8 @@ function PayrollSearcherReconciled({
       const benefitPlan = resolveBenefitPlan(payroll);
       return benefitPlan ? `${benefitPlan.code} ${benefitPlan.name}` : '';
     },
-    (payroll) => (payroll.paymentPoint
-      ? `${payroll.paymentPoint.name}` : ''),
-    (payroll) => (payroll.status
-      ? `${payroll.status}` : ''),
-    (payroll) => (payroll.paymentMethod
-      ? `${payroll.paymentMethod}` : ''),
+    (payroll) => payrollStatusLabel(formatMessage, payroll.status),
+    (payroll) => paymentMethodLabel(formatMessage, payroll.paymentMethod),
     (payroll) => (
       <PayrollReconciliationFilesDialog
         classes={classes}

@@ -9,6 +9,7 @@ import {
 import { fetchBenefitConsumptions } from '../../actions';
 import { DEFAULT_PAGE_SIZE, ROWS_PER_PAGE_OPTIONS } from '../../constants';
 import BenefitConsumptionFilter from './BenefitConsumptionFilter';
+import { benefitStatusLabel } from '../../utils/string-utils';
 
 function BenefitConsumptionSearcher({
   fetchBenefitConsumptions,
@@ -21,7 +22,7 @@ function BenefitConsumptionSearcher({
   payrollUuid,
 }) {
   const modulesManager = useModulesManager();
-  const { formatMessageWithValues } = useTranslations('payroll', modulesManager);
+  const { formatMessage, formatMessageWithValues } = useTranslations('payroll', modulesManager);
 
   const fetch = (params) => fetchBenefitConsumptions(modulesManager, params);
 
@@ -46,7 +47,7 @@ function BenefitConsumptionSearcher({
     (benefitConsumption) => benefitConsumption?.receipt,
     (benefitConsumption) => benefitConsumption?.amount,
     (benefitConsumption) => benefitConsumption?.type,
-    (benefitConsumption) => benefitConsumption?.status,
+    (benefitConsumption) => benefitStatusLabel(formatMessage, benefitConsumption?.status),
   ];
 
   const rowIdentifier = (benefitConsumption) => benefitConsumption.id;

@@ -14,6 +14,7 @@ import Typography from '@material-ui/core/Typography';
 import { fetchPayrollBenefitConsumptions, fetchBenefitsSummary } from '../../actions';
 import { DEFAULT_PAGE_SIZE, ROWS_PER_PAGE_OPTIONS } from '../../constants';
 import BenefitConsumptionPayrollFilter from './BenefitConsumptionPayrollFilter';
+import { benefitStatusLabel } from '../../utils/string-utils';
 
 function BenefitConsumptionPayrollSearcher({
   fetchPayrollBenefitConsumptions,
@@ -70,7 +71,7 @@ function BenefitConsumptionPayrollSearcher({
     // eslint-disable-next-line max-len
     (payrollBenefitConsumption) => payrollBenefitConsumption?.payroll?.paymentCycle?.startDate,
     (payrollBenefitConsumption) => payrollBenefitConsumption?.payroll?.paymentCycle?.endDate,
-    (payrollBenefitConsumption) => payrollBenefitConsumption?.benefit?.status,
+    (payrollBenefitConsumption) => benefitStatusLabel(formatMessage, payrollBenefitConsumption?.benefit?.status),
     (payrollBenefitConsumption) => payrollBenefitConsumption?.benefit?.code,
     (payrollBenefitConsumption) => payrollBenefitConsumption?.benefit?.receipt,
     (payrollBenefitConsumption) => payrollBenefitConsumption?.benefit?.dateDue,

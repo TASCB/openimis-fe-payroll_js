@@ -17,6 +17,7 @@ import {
 import { fetchPayrollPaymentFiles } from '../../actions';
 import downloadPayroll from '../../utils/export';
 import AdditionalFieldsDialog from './dialogs/AdditionalFieldsDialog';
+import { paymentFileStatusLabel } from '../../utils/string-utils';
 
 function PayrollPaymentFilesSearcher({
   fetchingPayrollFiles,
@@ -65,7 +66,7 @@ function PayrollPaymentFilesSearcher({
 
   const itemFormatters = () => [
     (file) => file.fileName,
-    (file) => file.status,
+    (file) => paymentFileStatusLabel(formatMessage, file.status),
     (file) => file.error,
     (file) => (
       <Tooltip title={formatMessage('tooltip.download')}>

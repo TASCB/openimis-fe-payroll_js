@@ -27,7 +27,7 @@ function ReconciledPayrollsPage() {
 
   return (
     <div className={classes.page}>
-      <Helmet title={formatMessage('paymentPoint.page.title')} />
+      <Helmet title={formatMessage('route.payrollsReconciled')} />
       {rights.includes(RIGHT_PAYROLL_SEARCH)
         && <PayrollSearcherReconciled classes={classes} />}
     </div>

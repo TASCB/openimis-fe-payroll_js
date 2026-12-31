@@ -3,11 +3,10 @@
 
 import React from 'react';
 
-import { PinDrop } from '@material-ui/icons';
 import MonetizationOnIcon from '@material-ui/icons/MonetizationOn';
 
 import { FormattedMessage } from '@openimis/fe-core';
-import { RIGHT_PAYMENT_POINT_SEARCH, RIGHT_PAYROLL_CREATE, RIGHT_PAYROLL_SEARCH } from './constants';
+import { RIGHT_PAYROLL_CREATE, RIGHT_PAYROLL_SEARCH } from './constants';
 import reducer from './reducer';
 import messages_en from './translations/en.json';
 import PaymentPointPage from './pages/payment-point/PaymentPointPage';
@@ -87,13 +86,6 @@ const DEFAULT_CONFIG = {
     },
   ],
   'invoice.MainMenu': [
-    {
-      text: <FormattedMessage module="payroll" id="payroll.paymentPoint.route" />,
-      icon: <PinDrop />,
-      route: `/${ROUTE_PAYMENT_POINTS}`,
-      filter: (rights) => rights.includes(RIGHT_PAYMENT_POINT_SEARCH),
-      id: 'legalAndFinance.paymentPoint',
-    },
     {
       text: <FormattedMessage module="payroll" id="payroll.payroll.route" />,
       icon: <MonetizationOnIcon />,

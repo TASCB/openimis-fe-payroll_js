@@ -19,6 +19,7 @@ import { BENEFIT_CONSUMPTION_STATUS, DEFAULT_PAGE_SIZE, ROWS_PER_PAGE_OPTIONS } 
 import BenefitConsumptionFilter from './BenefitConsumptionFilter';
 import AdditionalFieldsDialog from './dialogs/AdditionalFieldsDialog';
 import PayrollPrintTemplate from '../PayrollPrintTemplate';
+import { benefitStatusLabel } from '../../utils/string-utils';
 
 function BenefitConsumptionSearcher({
   fetchBenefitConsumptions,
@@ -32,7 +33,7 @@ function BenefitConsumptionSearcher({
   payrollUuid,
 }) {
   const modulesManager = useModulesManager();
-  const { formatMessageWithValues } = useTranslations('payroll', modulesManager);
+  const { formatMessage, formatMessageWithValues } = useTranslations('payroll', modulesManager);
   const payrollPrintTemplateRef = useRef(null);
 
   const handlePrint = useReactToPrint({
@@ -81,8 +82,8 @@ function BenefitConsumptionSearcher({
     (benefitConsumption) => benefitConsumption?.receipt,
     (benefitConsumption) => benefitConsumption?.amount,
     (benefitConsumption) => benefitConsumption?.type,
-    (benefitConsumption) => (isPayrollFromFailedInvoices
-      ? BENEFIT_CONSUMPTION_STATUS.APPROVE_FOR_PAYMENT : benefitConsumption?.status),
+    (benefitConsumption) => benefitStatusLabel(formatMessage, (isPayrollFromFailedInvoices
+      ? BENEFIT_CONSUMPTION_STATUS.APPROVE_FOR_PAYMENT : benefitConsumption?.status)),
     (benefitConsumption) => checkBenefitDueDate(benefitConsumption),
     (benefitConsumption) => (
       !benefitConsumption.receipt
